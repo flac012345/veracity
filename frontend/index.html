@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Veracity | Analista IA</title>
+    <link rel="stylesheet" href="./style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  </head>
+  <body>
+    <div id="app">
+      <header>
+        <h1>Veracity</h1>
+        <div class="header-controls">
+          <div class="status" id="status-text">Analizador de Veracidad Online</div>
+          <button id="vision-toggle" class="vision-btn" title="Activar Escáner Visual">
+            <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 9c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3zm0 4.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zm0 13c-3.04 0-5.71-1.77-7.06-4.39C6.29 10.49 8.96 8.72 12 8.72s5.71 1.77 7.06 4.39C17.71 15.73 15.04 17.5 12 17.5z"/></svg>
+            <span>Escáner</span>
+          </button>
+          <button id="demo-toggle" class="vision-btn" title="Modo Simulación">
+            <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M21 3H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H3V5h18v14zM8 15c0-2.8 2.2-5 5-5s5 2.2 5 5-2.2 5-5 5-5-2.2-5-5z"/></svg>
+            <span>Demo</span>
+          </button>
+          <button id="voice-toggle" class="voice-toggle-btn active" title="Alternar Respuesta de Voz">
+            <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/><path fill="currentColor" d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
+            <span>Voz: ON</span>
+          </button>
+          <button id="clear-btn" class="vision-btn reset-btn" title="Nueva Interrogación">
+            <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+            <span>Nueva Interrogación</span>
+          </button>
+        </div>
+      </header>
+
+      <aside class="sidebar">
+        <div class="panel-header">SISTEMA BIO-MÉTRICO</div>
+        <!-- El escáner principal se movió al centro de la pantalla. Aquí solo quedan las métricas. -->
+        <div class="telemetry-hud">
+          <div class="hud-item">
+            <div class="hud-label">SINCERIDAD ESTIMADA</div>
+            <div class="hud-value" id="truth-probability">--%</div>
+            <div class="hud-bar-container"><div id="bar-truth" class="hud-bar-fill"></div></div>
+          </div>
+          <div class="metric-grid">
+            <div class="metric"><span>GAZE</span><div id="bar-gaze" class="bar-fill"></div></div>
+            <div class="metric"><span>STRESS</span><div id="bar-stress" class="bar-fill"></div></div>
+            <div class="metric"><span>MICRO</span><div id="bar-blink" class="bar-fill"></div></div>
+          </div>
+          <div class="hud-item rppg-widget">
+            <div class="hud-label">RITMO CARDÍACO (rPPG)</div>
+            <div class="rppg-display">
+              <div class="hud-value" id="rppg-bpm">-- BPM</div>
+              <div class="rppg-status" id="rppg-status">STANDBY</div>
+            </div>
+            <div class="heartbeat-graph" id="rppg-graph">
+              <svg viewBox="0 0 100 20" preserveAspectRatio="none" class="pulse-line" id="pulse-svg">
+                <polyline points="0,10 100,10" id="pulse-polyline"/>
+              </svg>
+            </div>
+          </div>
+          <!-- Voice Analysis Panel -->
+          <div class="hud-item voice-panel" id="voice-panel">
+            <div class="hud-label">ANÁLISIS ACÚSTICO (FORENSE)</div>
+            <div class="voice-live-row">
+              <div id="voice-indicator-dot" class="voice-dot stable"></div>
+              <span id="voice-status-label" class="voice-status-text">STANDBY</span>
+            </div>
+            <div class="voice-bar-row">
+              <span class="voice-bar-label">VOL</span>
+              <div class="voice-bar-bg"><div id="voice-vol-bar" class="voice-bar-fill"></div></div>
+            </div>
+            <div class="voice-bar-row">
+              <span class="voice-bar-label">PITCH</span>
+              <div class="voice-bar-bg"><div id="voice-pitch-bar" class="voice-bar-fill"></div></div>
+            </div>
+            <div class="voice-actions">
+              <button id="listen-btn" class="voice-btn">🎙 ESCUCHA</button>
+              <button id="veredicto-btn" class="voice-btn veredicto" disabled>⚖ VEREDICTO</button>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <div class="eye-container" id="main-visualizer-container">
+          <div class="eye-orbit" id="eye-orbit">
+            <div class="eye" id="veracity-eye"></div>
+            <div class="eye-ring"></div>
+            <div class="eye-ring-outer"></div>
+          </div>
+
+          <div id="scanner-container" class="scanner-container hidden">
+            <div class="video-overlay">
+              <div class="scan-line"></div>
+              <div class="corner tl"></div><div class="corner tr"></div>
+              <div class="corner bl"></div><div class="corner br"></div>
+            </div>
+            <video id="webcam" autoplay playsinline></video>
+            <canvas id="output_canvas"></canvas>
+            <div id="alert-box" class="analysis-alert">SISTEMA STANDBY</div>
+          </div>
+        </div>
+
+        <div class="chat-container">
+          <div class="messages" id="messages-box">
+            <div class="message bot">PROTOCOLOS INICIALIZADOS. Esperando entrada de datos...</div>
+          </div>
+        </div>
+      </main>
+        <form class="input-area" id="chat-form">
+          <button type="button" id="mic-btn" class="mic-btn">
+            <svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3z"/><path fill="currentColor" d="M17 11c0 2.76-2.24 5-5 5s-5-2.24-5-5H5c0 3.53 2.61 6.43 6 6.92V21h2v-3.08c3.39-.49 6-3.39 6-6.92h-2z"/></svg>
+          </button>
+          <input type="text" id="chat-input" placeholder="Describe la situación para analizar..." autocomplete="off" />
+          <button type="submit" id="send-btn">Analizar</button>
+        </form>
+        <div id="visualizer-container" class="hidden">
+          <div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div><div class="bar"></div>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
